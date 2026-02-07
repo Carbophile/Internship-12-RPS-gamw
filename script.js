@@ -9,14 +9,22 @@ class Game {
         this.wins = 0;
         this.losses = 0;
         this.draws = 0;
+        this.isProcessing = false;
     }
 
     play(playerChoice) {
+        if (this.isProcessing) return;
+        this.isProcessing = true;
+
         const keys = Object.keys(choices);
         const computerChoice = keys[Math.floor(Math.random() * 3)];
         
         this.updateUI(playerChoice, computerChoice);
         this.determineWinner(playerChoice, computerChoice);
+
+        setTimeout(() => {
+            this.isProcessing = false;
+        }, 500);
     }
 
     updateUI(p, c) {
