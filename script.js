@@ -45,3 +45,13 @@ function determineWinner(p, c) {
         gameState.losses++;
     }
 }
+
+document.getElementById('reset').addEventListener('click', () => {
+    gameState.wins = 0;
+    gameState.losses = 0;
+    gameState.draws = 0;
+    gameState.updateScore();
+    document.getElementById('player-choice').textContent = 'Your choice: -';
+    document.getElementById('computer-choice').textContent = 'Computer choice: -';
+    document.getElementById('outcome').textContent = '';
+});
