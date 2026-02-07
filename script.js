@@ -1,7 +1,13 @@
 const choices = ['rock', 'paper', 'scissors'];
-let wins = 0;
-let losses = 0;
-let draws = 0;
+
+const gameState = {
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    updateScore: function() {
+        document.getElementById('score').textContent = `Wins: ${this.wins} | Losses: ${this.losses} | Draws: ${this.draws}`;
+    }
+};
 
 document.getElementById('rock').addEventListener('click', () => play('rock'));
 document.getElementById('paper').addEventListener('click', () => play('paper'));
@@ -14,27 +20,23 @@ function play(playerChoice) {
     document.getElementById('computer-choice').textContent = `Computer choice: ${computerChoice}`;
     
     determineWinner(playerChoice, computerChoice);
-    updateScore();
+    gameState.updateScore();
 }
 
 function determineWinner(p, c) {
     const outcome = document.getElementById('outcome');
     if (p === c) {
         outcome.textContent = "It's a draw!";
-        draws++;
+        gameState.draws++;
     } else if (
         (p === 'rock' && c === 'scissors') ||
         (p === 'paper' && c === 'rock') ||
         (p === 'scissors' && c === 'paper')
     ) {
         outcome.textContent = "You win!";
-        wins++;
+        gameState.wins++;
     } else {
         outcome.textContent = "You lose!";
-        losses++;
+        gameState.losses++;
     }
-}
-
-function updateScore() {
-    document.getElementById('score').textContent = `Wins: ${wins} | Losses: ${losses} | Draws: ${draws}`;
 }
