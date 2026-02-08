@@ -82,7 +82,7 @@ async function playMove(playerMove) {
         });
 
         const outcome = getOutcome(playerMove, roundData.data.botMove);
-        roundResult.innerHTML = `You: ${playerMove}, Bot: ${roundData.data.botMove}. <br> <strong>${outcome}</strong>`;
+        roundResult.innerHTML = `You: ${playerMove}, Bot: ${roundData.data.botMove}. <br> <strong class="${outcome}">${outcome}</strong>`;
         btnNext.classList.remove('hidden');
     } catch (e) { alert('Error updating round'); }
     loader.classList.add('hidden');
@@ -115,7 +115,8 @@ async function reviewGame() {
             if (res === "WIN") wins++;
             
             const div = document.createElement('div');
-            div.innerHTML = `Round ${i+1}: ${p} vs ${b} -> ${res}`;
+            div.className = 'review-item';
+            div.innerHTML = `Round ${i+1}: ${p} vs ${b} -> <span class="${res}">${res}</span>`;
             reviewContent.appendChild(div);
         });
         
