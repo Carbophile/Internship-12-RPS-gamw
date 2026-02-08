@@ -6,10 +6,13 @@ const btnCreate = document.getElementById('btn-create');
 const btnStart = document.getElementById('btn-start');
 const btnReview = document.getElementById('btn-review');
 const btnNext = document.getElementById('btn-next');
+const btnCloseReview = document.getElementById('btn-close-review');
 const loader = document.getElementById('loader');
 const gameArea = document.getElementById('game-area');
+const reviewArea = document.getElementById('review-area');
 const roundTitle = document.getElementById('round-title');
 const roundResult = document.getElementById('round-result');
+const reviewContent = document.getElementById('review-content');
 
 const moves = ['rock', 'paper', 'scissors'];
 
@@ -26,11 +29,7 @@ async function createNewGame() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     name: `RPS-Round-${i + 1}`,
-                    data: {
-                        botMove: botMove,
-                        playerMove: 'pending',
-                        roundIndex: i
-                    }
+                    data: { botMove, playerMove: 'pending', roundIndex: i }
                 })
             });
             const data = await response.json();
@@ -45,6 +44,7 @@ async function createNewGame() {
 
 function startRound(index) {
     gameArea.classList.remove('hidden');
+    reviewArea.classList.add('hidden');
     roundTitle.textContent = `Round ${index + 1}/5`;
     roundResult.textContent = '';
     btnNext.classList.add('hidden');
@@ -60,28 +60,58 @@ async function playMove(playerMove) {
         const getRes = await fetch(`${API_URL}/${id}`);
         const roundData = await getRes.json();
         
-        const botMove = roundData.data.botMove;
-        
         await fetch(`${API_URL}/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 name: roundData.name,
-                data: { ...roundData.data, playerMove: playerMove }
+                data: { ...roundData.data, playerMove }
             })
         });
 
-        const outcome = getOutcome(playerMove, botMove);
-        roundResult.innerHTML = `You played ${playerMove}, Bot played ${botMove}. <br> <strong>${outcome}</strong>`;
+        const outcome = getOutcome(playerMove, roundData.data.botMove);
+        roundResult.innerHTML = `You: ${playerMove}, Bot: ${roundData.data.botMove}. <br> <strong>${outcome}</strong>`;
         btnNext.classList.remove('hidden');
     } catch (e) { alert('Error updating round'); }
     loader.classList.add('hidden');
 }
 
 function getOutcome(p, b) {
+    if (p === 'pending') return "N/A";
     if (p === b) return "DRAW";
     if ((p === 'rock' && b === 'scissors') || (p === 'paper' && b === 'rock') || (p === 'scissors' && b === 'paper')) return "WIN";
     return "LOSS";
+}
+
+async function reviewGame() {
+    if (roundIds.length === 0) return;
+    loader.classList.remove('hidden');
+    gameArea.classList.add('hidden');
+    reviewArea.classList.remove('hidden');
+    reviewContent.innerHTML = '';
+
+    try {
+        const query = roundIds.map(id => `id=${id}`).join('&');
+        const response = await fetch(`${API_URL}?${query}`);
+        const rounds = await response.json();
+        
+        let wins = 0;
+        rounds.forEach((r, i) => {
+            const p = r.data.playerMove;
+            const b = r.data.botMove;
+            const res = getOutcome(p, b);
+            if (res === "WIN") wins++;
+            
+            const div = document.createElement('div');
+            div.innerHTML = `Round ${i+1}: ${p} vs ${b} -> ${res}`;
+            reviewContent.appendChild(div);
+        });
+        
+        const score = document.createElement('h3');
+        score.textContent = `Total wins: ${wins}/5`;
+        reviewContent.appendChild(score);
+    } catch (e) { alert('Error fetching review'); }
+    loader.classList.add('hidden');
 }
 
 btnCreate.addEventListener('click', createNewGame);
@@ -91,9 +121,12 @@ btnNext.addEventListener('click', () => {
     if (currentRound < 5) startRound(currentRound);
     else {
         gameArea.classList.add('hidden');
-        alert('Game Over! Check Review.');
+        reviewGame();
     }
 });
+btnReview.addEventListener('click', reviewGame);
+btnCloseReview.addEventListener('click', () => reviewArea.classList.add('hidden'));
+
 document.querySelectorAll('.move-btn').forEach(btn => {
     btn.addEventListener('click', () => playMove(btn.dataset.move));
 });
