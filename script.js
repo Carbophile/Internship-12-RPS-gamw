@@ -14,9 +14,12 @@ const roundTitle = document.getElementById('round-title');
 const roundResult = document.getElementById('round-result');
 const reviewContent = document.getElementById('review-content');
 
+console.log('RPS Game Script Initializing...');
+
 const moves = ['rock', 'paper', 'scissors'];
 
 async function createNewGame() {
+    console.log('Creating new game...');
     loader.classList.remove('hidden');
     roundIds = [];
     currentRound = 0;
@@ -39,22 +42,16 @@ async function createNewGame() {
         btnStart.disabled = false;
         btnReview.disabled = false;
         alert('New game created!');
-    } catch (e) { alert('Error creating game'); }
+        console.log('Game rounds initialized:', roundIds);
+    } catch (e) {
+        console.error('Failed to create game rounds', e);
+        alert('Error creating game');
+    }
     loader.classList.add('hidden');
 }
 
-function init() {
-    const saved = localStorage.getItem('rps_last_game');
-    if (saved) {
-        roundIds = JSON.parse(saved);
-        btnStart.disabled = false;
-        btnReview.disabled = false;
-    }
-}
-
-init();
-
 function startRound(index) {
+    console.log(`Starting round ${index + 1}`);
     gameArea.classList.remove('hidden');
     reviewArea.classList.add('hidden');
     roundTitle.textContent = `Round ${index + 1}/5`;
@@ -64,6 +61,7 @@ function startRound(index) {
 }
 
 async function playMove(playerMove) {
+    console.log(`Player moved: ${playerMove}`);
     loader.classList.remove('hidden');
     document.querySelectorAll('.move-btn').forEach(b => b.disabled = true);
     
@@ -84,7 +82,11 @@ async function playMove(playerMove) {
         const outcome = getOutcome(playerMove, roundData.data.botMove);
         roundResult.innerHTML = `You: ${playerMove}, Bot: ${roundData.data.botMove}. <br> <strong class="${outcome}">${outcome}</strong>`;
         btnNext.classList.remove('hidden');
-    } catch (e) { alert('Error updating round'); }
+        console.log(`Round ${currentRound + 1} finished. Result: ${outcome}`);
+    } catch (e) {
+        console.error('Failed to play move', e);
+        alert('Error updating round');
+    }
     loader.classList.add('hidden');
 }
 
@@ -97,6 +99,7 @@ function getOutcome(p, b) {
 
 async function reviewGame() {
     if (roundIds.length === 0) return;
+    console.log('Fetching game review...');
     loader.classList.remove('hidden');
     gameArea.classList.add('hidden');
     reviewArea.classList.remove('hidden');
@@ -123,23 +126,45 @@ async function reviewGame() {
         const score = document.createElement('h3');
         score.textContent = `Total wins: ${wins}/5`;
         reviewContent.appendChild(score);
-    } catch (e) { alert('Error fetching review'); }
+        console.log(`Review complete. Total wins: ${wins}`);
+    } catch (e) {
+        console.error('Failed to fetch review', e);
+        alert('Error fetching review');
+    }
     loader.classList.add('hidden');
 }
 
-btnCreate.addEventListener('click', createNewGame);
-btnStart.addEventListener('click', () => startRound(0));
-btnNext.addEventListener('click', () => {
-    currentRound++;
-    if (currentRound < 5) startRound(currentRound);
-    else {
-        gameArea.classList.add('hidden');
-        reviewGame();
+function init() {
+    try {
+        const saved = localStorage.getItem('rps_last_game');
+        if (saved) {
+            roundIds = JSON.parse(saved);
+            btnStart.disabled = false;
+            btnReview.disabled = false;
+            console.log('Restored previous game session:', roundIds);
+        }
+    } catch (e) {
+        console.error('Error loading from localStorage', e);
     }
-});
-btnReview.addEventListener('click', reviewGame);
-btnCloseReview.addEventListener('click', () => reviewArea.classList.add('hidden'));
+}
 
-document.querySelectorAll('.move-btn').forEach(btn => {
-    btn.addEventListener('click', () => playMove(btn.dataset.move));
+document.addEventListener('DOMContentLoaded', () => {
+    init();
+    
+    btnCreate.addEventListener('click', createNewGame);
+    btnStart.addEventListener('click', () => startRound(0));
+    btnNext.addEventListener('click', () => {
+        currentRound++;
+        if (currentRound < 5) startRound(currentRound);
+        else {
+            gameArea.classList.add('hidden');
+            reviewGame();
+        }
+    });
+    btnReview.addEventListener('click', reviewGame);
+    btnCloseReview.addEventListener('click', () => reviewArea.classList.add('hidden'));
+
+    document.querySelectorAll('.move-btn').forEach(btn => {
+        btn.addEventListener('click', () => playMove(btn.dataset.move));
+    });
 });
