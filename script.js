@@ -35,12 +35,24 @@ async function createNewGame() {
             const data = await response.json();
             roundIds.push(data.id);
         }
+        localStorage.setItem('rps_last_game', JSON.stringify(roundIds));
         btnStart.disabled = false;
         btnReview.disabled = false;
         alert('New game created!');
     } catch (e) { alert('Error creating game'); }
     loader.classList.add('hidden');
 }
+
+function init() {
+    const saved = localStorage.getItem('rps_last_game');
+    if (saved) {
+        roundIds = JSON.parse(saved);
+        btnStart.disabled = false;
+        btnReview.disabled = false;
+    }
+}
+
+init();
 
 function startRound(index) {
     gameArea.classList.remove('hidden');
