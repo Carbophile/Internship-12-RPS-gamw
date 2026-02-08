@@ -72,7 +72,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     min-height: 50px;
 }
 
-.hidden { display: none; }
+.hidden { display: none !important; }
 
 #loader {
     position: absolute;
