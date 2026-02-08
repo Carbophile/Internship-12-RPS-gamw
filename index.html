@@ -3,27 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rock Paper Scissors</title>
+    <title>Internship-12-RPS-game</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
-        <h1>Rock Paper Scissors</h1>
+        <h1>ROCK PAPER SCISSORS</h1>
         
-        <div class="choices">
-            <button id="rock">Rock</button>
-            <button id="paper">Paper</button>
-            <button id="scissors">Scissors</button>
+        <div class="main-controls">
+            <button id="btn-create">Create New Game</button>
+            <button id="btn-start" disabled>Start Game</button>
+            <button id="btn-review" disabled>Review Game</button>
         </div>
 
-        <div class="results">
-            <p id="score">Wins: 0 | Losses: 0 | Draws: 0</p>
-            <p id="player-choice">Your choice: -</p>
-            <p id="computer-choice">Computer choice: -</p>
-            <h2 id="outcome"></h2>
+        <div id="game-area" class="hidden">
+            <h2 id="round-title">Round 1/5</h2>
+            <div class="choices">
+                <button class="move-btn" data-move="rock">🪨</button>
+                <button class="move-btn" data-move="paper">📄</button>
+                <button class="move-btn" data-move="scissors">✂️</button>
+            </div>
+            <div id="round-result"></div>
+            <button id="btn-next" class="hidden">Next Round</button>
         </div>
 
-        <button id="reset" style="margin-top: 20px; font-size: 1rem; border-radius: 5px; padding: 10px;">Reset Game</button>
+        <div id="review-area" class="hidden">
+            <h2>Game Review</h2>
+            <div id="review-content"></div>
+            <button id="btn-close-review">Close Review</button>
+        </div>
+        
+        <div id="loader" class="hidden">Communicating with server...</div>
     </div>
     <script src="script.js"></script>
 </body>
