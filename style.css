@@ -1,40 +1,66 @@
+:root {
+    --bg: #1a1a2e;
+    --card: #16213e;
+    --accent: #e94560;
+    --text: #eaeaea;
+}
+
 body {
-    font-family: sans-serif;
+    font-family: 'Segoe UI', sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
     height: 100vh;
     margin: 0;
-    background-color: #f0f0f0;
+    background-color: var(--bg);
+    color: var(--text);
 }
 
 .container {
     text-align: center;
-    background: white;
-    padding: 2rem;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    background: var(--card);
+    padding: 3rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
 }
 
 .choices {
-    margin: 20px 0;
+    margin: 30px 0;
 }
 
 button {
-    padding: 15px 30px;
+    padding: 20px;
     margin: 0 10px;
-    font-size: 2rem;
+    font-size: 2.5rem;
     cursor: pointer;
     border: none;
-    border-radius: 50%;
-    transition: transform 0.2s;
+    border-radius: 12px;
+    background: #0f3460;
+    transition: transform 0.2s, background 0.2s;
 }
 
 button:hover {
-    transform: scale(1.1);
+    transform: translateY(-5px);
+    background: #1b4965;
+}
+
+#reset {
+    margin-top: 30px;
+    font-size: 1rem;
+    background: var(--accent);
+    color: white;
+    border-radius: 8px;
+    padding: 10px 20px;
 }
 
 #outcome {
-    font-size: 2.5rem;
-    color: #333;
+    font-size: 2rem;
+    color: var(--accent);
+    margin-top: 20px;
+}
+
+.results p {
+    font-size: 1.2rem;
+    margin: 10px 0;
+    opacity: 0.8;
 }
