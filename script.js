@@ -1,75 +1,45 @@
-const choices = {
-    rock: '🪨',
-    paper: '📄',
-    scissors: '✂️'
-};
+const API_URL = 'https://api.restful-api.dev/objects';
+let roundIds = [];
 
-class Game {
-    constructor() {
-        this.wins = 0;
-        this.losses = 0;
-        this.draws = 0;
-        this.isProcessing = false;
-    }
+const btnCreate = document.getElementById('btn-create');
+const btnStart = document.getElementById('btn-start');
+const btnReview = document.getElementById('btn-review');
+const loader = document.getElementById('loader');
 
-    play(playerChoice) {
-        if (this.isProcessing) return;
-        this.isProcessing = true;
+const moves = ['rock', 'paper', 'scissors'];
 
-        const keys = Object.keys(choices);
-        const computerChoice = keys[Math.floor(Math.random() * 3)];
-        
-        this.updateUI(playerChoice, computerChoice);
-        this.determineWinner(playerChoice, computerChoice);
-
-        setTimeout(() => {
-            this.isProcessing = false;
-        }, 500);
-    }
-
-    updateUI(p, c) {
-        document.getElementById('player-choice').textContent = `Your choice: ${choices[p]}`;
-        document.getElementById('computer-choice').textContent = `Computer choice: ${choices[c]}`;
-    }
-
-    determineWinner(p, c) {
-        const outcome = document.getElementById('outcome');
-        if (p === c) {
-            outcome.textContent = "It's a draw! 🤝";
-            this.draws++;
-        } else if (
-            (p === 'rock' && c === 'scissors') ||
-            (p === 'paper' && c === 'rock') ||
-            (p === 'scissors' && c === 'paper')
-        ) {
-            outcome.textContent = "You win! 🎉";
-            this.wins++;
-        } else {
-            outcome.textContent = "You lose! 😢";
-            this.losses++;
+async function createNewGame() {
+    loader.classList.remove('hidden');
+    roundIds = [];
+    
+    try {
+        for (let i = 0; i < 5; i++) {
+            const botMove = moves[Math.floor(Math.random() * 3)];
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: `RPS-Round-${i + 1}`,
+                    data: {
+                        botMove: botMove,
+                        playerMove: 'pending',
+                        roundIndex: i
+                    }
+                })
+            });
+            const data = await response.json();
+            roundIds.push(data.id);
         }
-        this.refreshScore();
-    }
-
-    refreshScore() {
-        document.getElementById('score').textContent = `Wins: ${this.wins} | Losses: ${this.losses} | Draws: ${this.draws}`;
-    }
-
-    reset() {
-        this.wins = 0;
-        this.losses = 0;
-        this.draws = 0;
-        this.refreshScore();
-        document.getElementById('player-choice').textContent = 'Your choice: -';
-        document.getElementById('computer-choice').textContent = 'Computer choice: -';
-        document.getElementById('outcome').textContent = '';
+        
+        btnStart.disabled = false;
+        btnReview.disabled = false;
+        alert('New game created! 5 rounds ready.');
+    } catch (error) {
+        console.error(error);
+        alert('Failed to create game.');
+    } finally {
+        loader.classList.add('hidden');
     }
 }
 
-const rpsGame = new Game();
-
-Object.keys(choices).forEach(id => {
-    document.getElementById(id).addEventListener('click', () => rpsGame.play(id));
-});
-
-document.getElementById('reset').addEventListener('click', () => rpsGame.reset());
+btnCreate.addEventListener('click', createNewGame);
